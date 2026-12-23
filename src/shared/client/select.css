@@ -1,0 +1,90 @@
+/* Dropdowns. They stay real <select> elements, so the keyboard and screen readers work as usual.
+   A data-hint on an <option> is shown under its name in the open list.
+   Browsers without base-select show their own plain list instead. */
+select { cursor: pointer; }
+select:hover { border-color: var(--accent); }
+
+@supports (appearance: base-select) {
+  select, ::picker(select) { appearance: base-select; }
+
+  select {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 12px;
+    overflow: hidden;
+    white-space: nowrap;
+    transition: border-color 120ms, box-shadow 120ms;
+  }
+  select:open { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+  select::picker-icon {
+    content: "";
+    flex: none;
+    width: 7px;
+    height: 7px;
+    margin: -4px 2px 0 0;
+    border: solid var(--muted);
+    border-width: 0 2px 2px 0;
+    rotate: 45deg;
+    transition: rotate 120ms, translate 120ms;
+  }
+  select:open::picker-icon { rotate: 225deg; translate: 0 4px; border-color: var(--accent); }
+
+  ::picker(select) {
+    width: anchor-size(self-inline);
+    margin-block: 6px;
+    padding: 5px;
+    color: var(--text);
+    background: var(--raised);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    box-shadow: 0 12px 32px -8px var(--shadow), 0 2px 6px var(--shadow);
+    opacity: 0;
+    transition: opacity 120ms, overlay 120ms allow-discrete, display 120ms allow-discrete;
+  }
+  select:has([data-hint])::picker(select) { width: max(anchor-size(self-inline), 270px); }
+  ::picker(select):popover-open { opacity: 1; }
+  @starting-style {
+    ::picker(select):popover-open { opacity: 0; }
+  }
+
+  option {
+    display: grid;
+    grid-template-columns: 16px minmax(0, 1fr);
+    align-items: center;
+    gap: 0 10px;
+    min-height: 36px;
+    padding: 7px 10px;
+    line-height: 1.4;
+    white-space: normal;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  option + option { margin-top: 2px; }
+  option::checkmark {
+    content: "";
+    width: 6px;
+    height: 11px;
+    margin: -3px 0 0 5px;
+    border: solid var(--accent);
+    border-width: 0 2px 2px 0;
+    rotate: 45deg;
+  }
+  option[data-hint]::after {
+    content: attr(data-hint);
+    grid-column: 2;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--muted);
+  }
+  option:checked { font-weight: 600; color: var(--accent); }
+  option:not(:disabled):is(:hover, :focus) { background: var(--accent-soft); }
+  option:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  option:disabled { color: var(--muted); cursor: not-allowed; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  select, select::picker-icon, ::picker(select) { transition: none; }
+}

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Video Compressor</title>
+  <link rel="icon" href="/app/client/icon.svg" type="image/svg+xml">
+  <script>
+    // Before the page is drawn, so the wrong theme never flashes.
+    const savedTheme = localStorage.getItem('theme');
+    if (['light', 'dark'].includes(savedTheme)) document.documentElement.dataset.theme = savedTheme;
+  </script>
+  <link rel="stylesheet" href="/shared/client/base.css">
+  <link rel="stylesheet" href="/shared/client/select.css">
+  <link rel="stylesheet" href="/shared/client/rows.css">
+  <link rel="stylesheet" href="/app/client/app.css">
+  <link rel="stylesheet" href="/features/upload/client/upload.css">
+  <link rel="stylesheet" href="/features/compression/client/compression.css">
+  <link rel="stylesheet" href="/features/output/client/output.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><img src="/app/client/icon.svg" alt="" width="32" height="32">Video Compressor</div>
+    <nav aria-label="Main">
+      <a id="compressLink" href="#/compress">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4h14M3 16h14M10 6.5v2.5M10 13.5V11M8 8l2 1.5L12 8M8 12l2-1.5 2 1.5"/></svg>
+        Compress
+      </a>
+      <a id="finishedLink" href="#/finished">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 5.5a1 1 0 0 1 1-1H8l1.5 2h7a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1zM7.5 11l1.8 1.8 3.4-3.6"/></svg>
+        Finished <span id="finishedCount" class="count"></span>
+      </a>
+    </nav>
+    <p class="privacy">Your videos stay on this PC.</p>
+    <label class="theme">Theme
+      <select id="theme">
+        <option value="system">Same as Windows</option>
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+      </select>
+    </label>
+  </aside>
+
+  <main>
+    <p id="error" class="error" role="alert" hidden></p>
+
+    <section id="compressView" class="compress">
+      <div class="work">
+        <h1>Compress</h1>
+        <label id="drop" class="drop">
+          <input id="file" type="file" multiple accept="video/*,.mkv,.avi,.mov,.flv,.wmv,.ts,.m4v">
+          <strong>Add videos</strong>
+          <span class="muted">Choose files or drop them anywhere in this window</span>
+        </label>
+        <div id="listHeader" class="list-header" hidden>
+          <h2>Videos</h2>
+          <button id="clear" type="button" class="button small secondary">Clear finished</button>
+        </div>
+        <ul id="videoList" class="rows"></ul>
+      </div>
+
+      <form id="settings" class="settings">
+        <h2>Settings</h2>
+        <div class="presets" role="group" aria-label="Presets">
+          <button type="button" data-preset="balanced">Balanced</button>
+          <button type="button" data-preset="share">Quick to share</button>
+          <button type="button" data-preset="archive">Keep quality</button>
+          <button type="button" data-preset="smallest">Smallest</button>
+        </div>
+
+        <fieldset class="amount">
+          <legend>How much to compress</legend>
+          <div class="modes">
+            <label><input type="radio" name="mode" value="quality" checked><span>Quality</span></label>
+            <label><input type="radio" name="mode" value="percent"><span>Percentage</span></label>
+            <label><input type="radio" name="mode" value="size"><span>File size</span></label>
+          </div>
+          <div class="mode-panel" data-mode="quality">
+            <label for="quality">Picture quality</label>
+            <select id="quality">
+              <option value="high" data-hint="Closest to the original. Bigger file.">High</option>
+              <option value="medium" selected data-hint="Good picture at a sensible size.">Medium</option>
+              <option value="small" data-hint="Softer picture. Small file.">Low</option>
+            </select>
+          </div>
+          <div class="mode-panel" data-mode="percent" hidden>
+            <label for="percent">Make it <output id="percentValue" for="percent"></output> smaller</label>
+            <input id="percent" type="range" min="10" max="90" step="5" value="50" disabled>
+          </div>
+          <div class="mode-panel" data-mode="size" hidden>
+            <label for="maxMb">Maximum size in MB</label>
+            <input id="maxMb" type="number" min="1" step="any" value="180" required disabled>
+          </div>
+          <p id="amountHint" class="hint" aria-live="polite"></p>
+        </fieldset>
+
+        <div class="field">
+          <label for="format">Format</label>
+          <select id="format" aria-describedby="formatHint">
+            <option value="mp4" selected data-hint="Plays on almost every device, app and website.">MP4 (H.264)</option>
+            <option value="mp4-h265" data-hint="Better quality at the same size. Older devices may not play it.">MP4 (H.265)</option>
+            <option value="mov" data-hint="For Apple editing apps such as iMovie.">MOV (H.264)</option>
+            <option value="mkv" data-hint="For media players such as VLC.">MKV (H.264)</option>
+            <option value="webm" data-hint="For websites. The slowest to compress.">WebM (VP9)</option>
+          </select>
+          <p id="formatHint" class="hint"></p>
+        </div>
+        <div class="pair">
+          <div class="field">
+            <label for="resolution">Resolution</label>
+            <select id="resolution">
+              <option value="0" selected data-hint="Keeps the size of the picture.">Original</option>
+              <option value="1080" data-hint="Full HD, for TVs and computers.">Up to 1080p</option>
+              <option value="720" data-hint="HD, good for phones and sharing.">Up to 720p</option>
+              <option value="480" data-hint="Small screens. Smallest files.">Up to 480p</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="sound">Sound</label>
+            <select id="sound">
+              <option value="keep" selected data-hint="Keeps the sound of the video.">Keep</option>
+              <option value="remove" data-hint="Makes a silent video.">Remove</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="speed">Speed</label>
+          <select id="speed">
+            <option value="best" selected data-hint="Uses the processor. Slower, smaller file.">Best compression</option>
+            <option value="fast" id="fastOption" data-hint="Uses the graphics card. Bigger file.">Fast</option>
+          </select>
+        </div>
+
+        <button id="start" type="submit" class="button" disabled>Compress</button>
+      </form>
+    </section>
+
+    <section id="finishedView" class="finished" hidden>
+      <div class="finished-header">
+        <div>
+          <h1>Finished</h1>
+          <p class="muted"><span id="outputDir"></span></p>
+        </div>
+        <button id="openFolder" type="button" class="button secondary">Open folder</button>
+      </div>
+      <p id="finishedEmpty" class="empty" hidden>Compressed videos will appear here. <a href="#/compress">Add a video</a></p>
+      <ul id="finishedList" class="rows"></ul>
+      <p id="finishedTotal" class="muted"></p>
+    </section>
+  </main>
+
+  <template id="rowTemplate">
+    <li class="row">
+      <span class="row-type" aria-hidden="true"></span>
+      <div class="row-text">
+        <span class="row-name"></span>
+        <span class="row-detail"></span>
+        <progress class="row-progress" max="100" value="0" aria-label="Progress"></progress>
+        <span class="row-note"></span>
+      </div>
+      <div class="row-actions"></div>
+    </li>
+  </template>
+  <script src="/app/client/main.js" type="module"></script>
+</body>
+</html>

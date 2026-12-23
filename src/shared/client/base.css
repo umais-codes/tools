@@ -1,0 +1,74 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f1f4f9, #0e131c);
+  --surface: light-dark(#ffffff, #161d29);
+  --raised: light-dark(#ffffff, #1b2433);
+  --sunken: light-dark(#e7ecf4, #0a0f17);
+  --text: light-dark(#141c2b, #e9eef7);
+  --muted: light-dark(#536079, #9aa8c0);
+  --line: light-dark(#d3dbe7, #2a3446);
+  --field-line: light-dark(#8390a6, #5d6c86);
+  --accent: light-dark(#2557d6, #7ba2ff);
+  --accent-hover: light-dark(#1c46b3, #9cb9ff);
+  --accent-soft: light-dark(#e4ebfd, #1c2a4a);
+  --on-accent: light-dark(#ffffff, #0b1530);
+  --good: light-dark(#17704a, #63d2a0);
+  --error: light-dark(#b3261e, #ff9d94);
+  --error-soft: light-dark(#fdeceb, #38191b);
+  --shadow: light-dark(rgb(20 28 43 / 0.16), rgb(0 0 0 / 0.5));
+  --radius: 8px;
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+
+h1, h2, p { margin: 0; }
+h1 { font: 600 26px/1.25 "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; }
+h2 { font-size: 17px; line-height: 1.4; font-weight: 600; }
+a { color: var(--accent); }
+label, legend { font-size: 14px; }
+.muted { color: var(--muted); }
+.hint { font-size: 13px; color: var(--muted); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 18px;
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--on-accent);
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  text-decoration: none;
+  cursor: pointer;
+}
+.button:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.button.secondary { color: var(--text); background: transparent; border-color: var(--field-line); }
+.button.secondary:hover { background: var(--sunken); }
+.button.small { min-height: 32px; padding: 0 12px; font-size: 14px; }
+.button:disabled { color: var(--muted); background: var(--sunken); border-color: var(--line); cursor: not-allowed; }
+
+select, input[type="number"] {
+  width: 100%;
+  height: 40px;
+  padding: 0 10px;
+  font: inherit;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--field-line);
+  border-radius: var(--radius);
+}

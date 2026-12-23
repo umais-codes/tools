@@ -1,0 +1,51 @@
+.rows { container-type: inline-size; margin: 0; padding: 0; list-style: none; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.rows:empty { display: none; }
+
+.row { display: flex; align-items: center; gap: 14px; padding: 14px 16px; }
+.row + .row { border-top: 1px solid var(--line); }
+
+.row-type {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 36px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 6px;
+}
+.row-text { flex: 1; display: grid; gap: 2px; min-width: 0; }
+.row-name { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.row-detail { font-size: 14px; font-variant-numeric: tabular-nums; color: var(--muted); }
+.row-note { font-size: 13px; color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; }
+.row-note:empty { display: none; }
+.row[data-tone="done"] .row-detail { color: var(--good); }
+.row[data-tone="error"] :is(.row-detail, .row-note) { color: var(--error); }
+.row-actions { flex: none; display: flex; gap: 8px; }
+
+.row-progress {
+  width: 100%;
+  height: 6px;
+  margin: 6px 0 2px;
+  overflow: hidden;
+  appearance: none;
+  background: var(--sunken);
+  border: 0;
+  border-radius: 3px;
+}
+.row-progress::-webkit-progress-bar { background: var(--sunken); }
+.row-progress::-webkit-progress-value { background: var(--accent); }
+.row-progress::-moz-progress-bar { background: var(--accent); }
+
+/* In a narrow list, two buttons go below the text. A single one still fits beside it. */
+@container (max-width: 520px) {
+  .row:has(.row-actions > :nth-child(2)) { flex-wrap: wrap; }
+  .row:has(.row-actions > :nth-child(2)) .row-text { flex-basis: 60%; }
+  .row:has(.row-actions > :nth-child(2)) .row-actions { flex: 0 1 auto; flex-wrap: wrap; margin-left: 62px; }
+}
+@container (max-width: 340px) {
+  .row-type { display: none; }
+  .row:has(.row-actions > :nth-child(2)) .row-actions { margin-left: 0; }
+}

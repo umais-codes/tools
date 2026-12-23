@@ -1,0 +1,15 @@
+{
+  "name": "video-compressor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local video compressor: a small web page and a Node.js backend that runs FFmpeg on this PC",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js --open",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=20.11"
+  }
+}
