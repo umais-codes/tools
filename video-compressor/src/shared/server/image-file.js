@@ -36,12 +36,13 @@ export function onlyImages(receive) {
   };
 }
 
-// The image library cannot read HEIC (iPhone photos) and BMP, so FFmpeg turns those into TIFF first.
+// The image library cannot read HEIC (iPhone photos) and BMP, so FFmpeg turns those into PNG first.
+// PNG because FFmpeg then also copies the photo details, such as the camera and the date.
 export async function makeReadable(job, ffmpeg) {
   if (!['heic', 'bmp'].includes(job.type)) return;
   if (!ffmpeg) throw new Error('HEIC and BMP pictures can only be opened when FFmpeg is installed.');
   const original = job.input;
-  const converted = path.join(path.dirname(original), tempName('tif'));
+  const converted = path.join(path.dirname(original), tempName('png'));
   try {
     await convert(job, ffmpeg, converted);
   } catch (error) {
@@ -56,7 +57,7 @@ function convert(job, ffmpeg, output) {
   return new Promise((resolve, reject) => {
     // No -map: FFmpeg then joins the tiles of an iPhone photo and turns it upright.
     const child = spawn(ffmpeg, ['-hide_banner', '-nostdin', '-y', '-loglevel', 'error', '-i', job.input,
-      '-frames:v', '1', '-update', '1', '-pix_fmt', 'rgb24', '-c:v', 'tiff', '-compression_algo', 'raw', output],
+      '-frames:v', '1', '-update', '1', '-pix_fmt', 'rgb24', '-c:v', 'png', '-compression_level', '1', output],
     { windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'] });
     job.child = child;
     let log = '';
