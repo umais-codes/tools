@@ -1,3 +1,4 @@
+/* The settings form that every tool has. */
 .settings {
   position: sticky;
   top: 28px;
@@ -37,11 +38,12 @@
 .mode-panel { display: grid; gap: 4px; margin: 12px 0 6px; }
 .mode-panel output { font-weight: 600; font-variant-numeric: tabular-nums; }
 .mode-panel input[type="range"] { width: 100%; height: 40px; margin: 0; accent-color: var(--accent); }
-#amountHint { min-height: 1.5em; }
+.amount-hint { min-height: 1.5em; }
 
 .field { display: grid; gap: 4px; min-width: 0; }
+.field input[type="color"] { width: 100%; height: 40px; padding: 4px; background: var(--surface); border: 1px solid var(--field-line); border-radius: var(--radius); cursor: pointer; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-#start { min-height: 44px; }
+.start { min-height: 44px; }
 
 @media (max-width: 900px) {
   .settings { position: static; max-height: none; }

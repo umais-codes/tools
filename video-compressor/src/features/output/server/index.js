@@ -7,12 +7,16 @@ import { HttpError, sendJson } from '../../../shared/server/http.js';
 import { ROOT } from '../../../shared/server/paths.js';
 import { isTempName, removeStaleTempFiles, tempName } from '../../../shared/server/temp-files.js';
 
-export const OUTPUT_DIR = path.join(ROOT, 'outputs'); // finished videos
+export const OUTPUT_DIR = path.join(ROOT, 'outputs'); // finished files
 const TYPES = {
   '.mp4': 'video/mp4',
   '.mov': 'video/quicktime',
   '.mkv': 'video/x-matroska',
   '.webm': 'video/webm',
+  '.jpg': 'image/jpeg',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.avif': 'image/avif',
 };
 
 // Also called later on, because the folder may have been deleted in Explorer.
@@ -26,7 +30,7 @@ export function prepareOutputs() {
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // Windows does not move a file that another program, such as a player or virus scanner, has open.
-// That usually passes within seconds. After that the video is copied, which is allowed more often.
+// That usually passes within seconds. After that the file is copied, which is allowed more often.
 async function moveFile(from, to) {
   for (let attempt = 1; attempt <= 10; attempt++) {
     try {
@@ -45,16 +49,17 @@ async function moveFile(from, to) {
   return fsp.rm(from, { force: true }).catch(() => {}); // still open: removed at a later start
 }
 
-// A video gets its real name only when it is complete, so every named file in the folder is usable.
-export function createOutput(extension) {
+// A file gets its real name only when it is complete, so every named file in the folder is usable.
+// The suffix is added to the original name.
+export function createOutput(extension, suffix) {
   createOutputDir();
   const file = path.join(OUTPUT_DIR, tempName(extension));
   return {
     file,
     async save(originalName) {
-      const target = freePath(path.parse(originalName).name, extension);
+      const target = freePath(`${path.parse(originalName).name}-${suffix}`, extension);
       await moveFile(file, target).catch((error) => {
-        throw new Error(`The video is finished, but another program has it open. Close that program, open the folder and rename ${path.basename(file)} before you start the app again.`, { cause: error.message });
+        throw new Error(`The file is finished, but another program has it open. Close that program, open the folder and rename ${path.basename(file)} before you start the app again.`, { cause: error.message });
       });
       return target;
     },
@@ -64,7 +69,7 @@ export function createOutput(extension) {
 
 function freePath(base, extension) {
   for (let n = 1; ; n++) {
-    const file = path.join(OUTPUT_DIR, `${base}-compressed${n > 1 ? `-${n}` : ''}.${extension}`);
+    const file = path.join(OUTPUT_DIR, `${base}${n > 1 ? `-${n}` : ''}.${extension}`);
     if (!fs.existsSync(file)) return file;
   }
 }
@@ -134,6 +139,8 @@ export const outputRoutes = [
       res.writeHead(200, {
         'Content-Type': TYPES[path.extname(file)],
         'Content-Length': size,
+        'X-Content-Type-Options': 'nosniff',
+        'Cross-Origin-Resource-Policy': 'same-origin',
         'Content-Disposition': `attachment; filename*=UTF-8''${encodeURIComponent(path.basename(file))}`,
       });
       await pipeline(fs.createReadStream(file), res).catch(() => {});

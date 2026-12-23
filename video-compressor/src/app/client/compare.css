@@ -1,0 +1,41 @@
+.compare {
+  width: min(1100px, calc(100vw - 48px));
+  max-height: calc(100vh - 32px);
+  padding: 18px 20px 20px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.compare::backdrop { background: rgb(8 12 20 / 0.7); }
+.compare-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+.compare-header h2 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* The stage has exactly the size of the picture, so both pictures line up. */
+.compare-stage { position: relative; width: fit-content; max-width: 100%; margin: 0 auto; overflow: hidden; border-radius: 6px; }
+#compareAfter, .row-type img {
+  /* Squares show which parts are transparent. The same in both themes, because they are part of the picture. */
+  background: repeating-conic-gradient(#d5d9e0 0 25%, #ffffff 0 50%) 0 0 / 20px 20px;
+}
+.compare-stage img { display: block; user-select: none; }
+#compareAfter { max-width: 100%; max-height: calc(100vh - 150px); }
+#compareBefore { position: absolute; inset: 0; width: 100%; height: 100%; clip-path: inset(0 calc(100% - var(--split)) 0 0); }
+.compare-line { position: absolute; inset: 0 auto 0 var(--split); width: 2px; margin-left: -1px; background: #ffffff; box-shadow: 0 0 4px rgb(0 0 0 / 0.6); }
+.compare-line::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 28px;
+  height: 28px;
+  translate: -50% -50%;
+  background: #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 1px 6px rgb(0 0 0 / 0.5);
+}
+.compare-label { position: absolute; top: 10px; padding: 2px 10px; font-size: 13px; color: #ffffff; background: rgb(8 12 20 / 0.7); border-radius: 20px; }
+.compare-label.before { left: 10px; }
+.compare-label.after { right: 10px; }
+/* The slider covers the whole picture, so it can be dragged anywhere and also works with the arrow keys. */
+#compareSlider { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
+.compare-stage:has(#compareSlider:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }

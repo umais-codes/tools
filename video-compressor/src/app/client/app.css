@@ -42,18 +42,20 @@ main { padding: 28px 32px 40px; }
   overflow-wrap: anywhere;
 }
 
-.compress { display: grid; grid-template-columns: minmax(0, 1fr) clamp(290px, 31vw, 340px); gap: 28px; align-items: start; max-width: 1280px; }
+.tool { display: grid; grid-template-columns: minmax(0, 1fr) clamp(290px, 31vw, 340px); gap: 28px; align-items: start; max-width: 1280px; }
 .work { display: grid; gap: 16px; }
+.setup-needed { display: grid; gap: 4px; padding: 32px 24px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.setup-needed strong { font-size: 17px; }
 .list-header { display: flex; align-items: center; justify-content: space-between; min-height: 32px; margin-top: 8px; }
 
 @media (max-width: 900px) {
-  .compress { grid-template-columns: minmax(0, 1fr); }
+  .tool { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 680px) {
   body { display: block; }
   .sidebar { position: static; flex-flow: row wrap; align-items: center; height: auto; padding: 12px 16px; border: 0; border-bottom: 1px solid var(--line); }
   .brand { width: 100%; padding: 0; }
-  nav { display: flex; }
+  nav { display: flex; flex-wrap: wrap; }
   .privacy { display: none; }
   .theme { margin-left: auto; padding: 0; }
   .theme select { width: auto; }

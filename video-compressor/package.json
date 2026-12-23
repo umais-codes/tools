@@ -2,7 +2,7 @@
   "name": "video-compressor",
   "version": "1.0.0",
   "private": true,
-  "description": "Local video compressor: a small web page and a Node.js backend that runs FFmpeg on this PC",
+  "description": "Local tools for videos and images: a small web page and a Node.js backend that do all the work on this PC",
   "type": "module",
   "main": "server.js",
   "scripts": {
@@ -11,5 +11,9 @@
   },
   "engines": {
     "node": ">=20.11"
+  },
+  "dependencies": {
+    "onnxruntime-node": "1.31.1",
+    "sharp": "0.35.6"
   }
 }

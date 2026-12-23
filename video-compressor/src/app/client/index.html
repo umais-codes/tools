@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Video Compressor</title>
+  <title>Media Tools</title>
   <link rel="icon" href="/app/client/icon.svg" type="image/svg+xml">
   <script>
     // Before the page is drawn, so the wrong theme never flashes.
@@ -13,25 +13,34 @@
   <link rel="stylesheet" href="/shared/client/base.css">
   <link rel="stylesheet" href="/shared/client/select.css">
   <link rel="stylesheet" href="/shared/client/rows.css">
+  <link rel="stylesheet" href="/shared/client/settings.css">
   <link rel="stylesheet" href="/app/client/app.css">
+  <link rel="stylesheet" href="/app/client/compare.css">
   <link rel="stylesheet" href="/features/upload/client/upload.css">
-  <link rel="stylesheet" href="/features/compression/client/compression.css">
   <link rel="stylesheet" href="/features/output/client/output.css">
 </head>
 <body>
   <aside class="sidebar">
-    <div class="brand"><img src="/app/client/icon.svg" alt="" width="32" height="32">Video Compressor</div>
+    <div class="brand"><img src="/app/client/icon.svg" alt="" width="32" height="32">Media Tools</div>
     <nav aria-label="Main">
       <a id="compressLink" href="#/compress">
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4h14M3 16h14M10 6.5v2.5M10 13.5V11M8 8l2 1.5L12 8M8 12l2-1.5 2 1.5"/></svg>
-        Compress
+        Compress videos
+      </a>
+      <a id="imagesLink" href="#/images">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 4h13a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM3 14l4-4.5 3.5 3.5 2-2 4.5 4M13 8.2a.8.8 0 1 0 0-1.6.8.8 0 0 0 0 1.6z"/></svg>
+        Compress images
+      </a>
+      <a id="backgroundLink" href="#/background">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 9.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM5.5 16c.3-2.6 2-4.2 4.5-4.2s4.2 1.6 4.5 4.2M2.5 5V3.5a1 1 0 0 1 1-1H5M15 2.5h1.5a1 1 0 0 1 1 1V5M17.5 15v1.5a1 1 0 0 1-1 1H15M5 17.5H3.5a1 1 0 0 1-1-1V15"/></svg>
+        Remove background
       </a>
       <a id="finishedLink" href="#/finished">
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 5.5a1 1 0 0 1 1-1H8l1.5 2h7a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1zM7.5 11l1.8 1.8 3.4-3.6"/></svg>
         Finished <span id="finishedCount" class="count"></span>
       </a>
     </nav>
-    <p class="privacy">Your videos stay on this PC.</p>
+    <p class="privacy">Your files stay on this PC.</p>
     <label class="theme">Theme
       <select id="theme">
         <option value="system">Same as Windows</option>
@@ -44,19 +53,23 @@
   <main>
     <p id="error" class="error" role="alert" hidden></p>
 
-    <section id="compressView" class="compress">
+    <section id="compressView" class="tool">
       <div class="work">
-        <h1>Compress</h1>
-        <label id="drop" class="drop">
-          <input id="file" type="file" multiple accept="video/*,.mkv,.avi,.mov,.flv,.wmv,.ts,.m4v">
+        <h1>Compress videos</h1>
+        <div class="setup-needed" hidden>
+          <strong>FFmpeg was not found</strong>
+          <p>Set FFMPEG_PATH to the full path of ffmpeg.exe and start the app again. The README has the details.</p>
+        </div>
+        <label class="drop">
+          <input type="file" multiple accept="video/*,.mkv,.avi,.mov,.flv,.wmv,.ts,.m4v">
           <strong>Add videos</strong>
           <span class="muted">Choose files or drop them anywhere in this window</span>
         </label>
-        <div id="listHeader" class="list-header" hidden>
+        <div class="list-header" hidden>
           <h2>Videos</h2>
-          <button id="clear" type="button" class="button small secondary">Clear finished</button>
+          <button type="button" class="button small secondary clear">Clear finished</button>
         </div>
-        <ul id="videoList" class="rows"></ul>
+        <ul class="rows"></ul>
       </div>
 
       <form id="settings" class="settings">
@@ -84,14 +97,14 @@
             </select>
           </div>
           <div class="mode-panel" data-mode="percent" hidden>
-            <label for="percent">Make it <output id="percentValue" for="percent"></output> smaller</label>
+            <label for="percent">Make it <output class="percent-value" for="percent"></output> smaller</label>
             <input id="percent" type="range" min="10" max="90" step="5" value="50" disabled>
           </div>
           <div class="mode-panel" data-mode="size" hidden>
             <label for="maxMb">Maximum size in MB</label>
             <input id="maxMb" type="number" min="1" step="any" value="180" required disabled>
           </div>
-          <p id="amountHint" class="hint" aria-live="polite"></p>
+          <p class="hint amount-hint" aria-live="polite"></p>
         </fieldset>
 
         <div class="field">
@@ -131,7 +144,157 @@
           </select>
         </div>
 
-        <button id="start" type="submit" class="button" disabled>Compress</button>
+        <button type="submit" class="button start" disabled>Compress</button>
+      </form>
+    </section>
+
+    <section id="imagesView" class="tool" hidden>
+      <div class="work">
+        <h1>Compress images</h1>
+        <div class="setup-needed" hidden>
+          <strong>One download is needed</strong>
+          <p>Double-click <b>setup.bat</b> in the folder of this app. This is needed only once. The tool appears here when it has finished.</p>
+        </div>
+        <label class="drop">
+          <input type="file" multiple accept="image/jpeg,image/png,image/webp,image/avif,image/gif,image/tiff,image/bmp,.heic,.heif">
+          <strong>Add images</strong>
+          <span class="muted">JPEG, PNG, WebP, AVIF, HEIC, TIFF, GIF or BMP. Choose files or drop them anywhere in this window</span>
+        </label>
+        <div class="list-header" hidden>
+          <h2>Images</h2>
+          <button type="button" class="button small secondary clear">Clear finished</button>
+        </div>
+        <ul class="rows"></ul>
+      </div>
+
+      <form id="imageSettings" class="settings">
+        <h2>Settings</h2>
+        <div class="presets" role="group" aria-label="Presets">
+          <button type="button" data-preset="website">For websites</button>
+          <button type="button" data-preset="email">Under 1 MB</button>
+          <button type="button" data-preset="archive">Keep quality</button>
+          <button type="button" data-preset="smallest">Smallest</button>
+        </div>
+
+        <fieldset class="amount">
+          <legend>How much to compress</legend>
+          <div class="modes">
+            <label><input type="radio" name="mode" value="quality" checked><span>Quality</span></label>
+            <label><input type="radio" name="mode" value="percent"><span>Percentage</span></label>
+            <label><input type="radio" name="mode" value="size"><span>File size</span></label>
+          </div>
+          <div class="mode-panel" data-mode="quality">
+            <label for="imageQuality">Picture quality</label>
+            <select id="imageQuality" name="quality">
+              <option value="high" data-hint="Closest to the original. Bigger file.">High</option>
+              <option value="medium" selected data-hint="Looks the same to most people.">Medium</option>
+              <option value="small" data-hint="Softer picture. Small file.">Low</option>
+            </select>
+          </div>
+          <div class="mode-panel" data-mode="percent" hidden>
+            <label for="imagePercent">Make it <output class="percent-value" for="imagePercent"></output> smaller</label>
+            <input id="imagePercent" name="percent" type="range" min="10" max="90" step="5" value="50" disabled>
+          </div>
+          <div class="mode-panel" data-mode="size" hidden>
+            <label for="imageMaxKb">Maximum size in KB</label>
+            <input id="imageMaxKb" name="maxKb" type="number" min="10" step="any" value="500" required disabled>
+          </div>
+          <p class="hint amount-hint" aria-live="polite"></p>
+        </fieldset>
+
+        <div class="field">
+          <label for="imageFormat">Format</label>
+          <select id="imageFormat" name="format" aria-describedby="imageFormatHint">
+            <option value="same" selected data-hint="HEIC, TIFF and BMP become JPEG. GIF becomes WebP.">Same as the original</option>
+            <option value="jpeg" data-hint="Opens everywhere. Transparent parts become white.">JPEG</option>
+            <option value="webp" data-hint="For websites. Smaller than JPEG.">WebP</option>
+            <option value="avif" data-hint="The smallest. Older programs cannot open it.">AVIF</option>
+            <option value="png" data-hint="For logos and screenshots. Large for photos.">PNG</option>
+          </select>
+          <p id="imageFormatHint" class="hint"></p>
+        </div>
+        <div class="field">
+          <label for="imageMaxSide">Longest side</label>
+          <select id="imageMaxSide" name="maxSide">
+            <option value="0" selected data-hint="Keeps the size of the picture.">Original</option>
+            <option value="3840" data-hint="4K screens and prints.">Up to 3840 pixels</option>
+            <option value="2560" data-hint="Large, sharp website photos.">Up to 2560 pixels</option>
+            <option value="1920" data-hint="Full screen on most computers.">Up to 1920 pixels</option>
+            <option value="1280" data-hint="Articles, email and chat.">Up to 1280 pixels</option>
+            <option value="800" data-hint="Thumbnails and lists.">Up to 800 pixels</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="imageDetails">Photo details</label>
+          <select id="imageDetails" name="details">
+            <option value="remove" selected data-hint="Removes the location, camera and date.">Remove</option>
+            <option value="keep" data-hint="Anyone who gets the file can read them.">Keep</option>
+          </select>
+        </div>
+
+        <button type="submit" class="button start" disabled>Compress</button>
+      </form>
+    </section>
+
+    <section id="backgroundView" class="tool" hidden>
+      <div class="work">
+        <h1>Remove background</h1>
+        <div class="setup-needed" hidden>
+          <strong>One download is needed</strong>
+          <p>Double-click <b>setup.bat</b> in the folder of this app. This is needed only once. The tool appears here when it has finished.</p>
+        </div>
+        <label class="drop">
+          <input type="file" multiple accept="image/jpeg,image/png,image/webp,image/avif,image/gif,image/tiff,image/bmp,.heic,.heif">
+          <strong>Add images</strong>
+          <span class="muted">People, products, animals and more. Choose files or drop them anywhere in this window</span>
+        </label>
+        <div class="list-header" hidden>
+          <h2>Images</h2>
+          <button type="button" class="button small secondary clear">Clear finished</button>
+        </div>
+        <ul class="rows"></ul>
+      </div>
+
+      <form id="backgroundSettings" class="settings">
+        <h2>Settings</h2>
+        <div class="field">
+          <label for="backgroundDetail">Detail</label>
+          <select id="backgroundDetail" name="detail">
+            <option value="fast" data-hint="Simple shapes. Very thin parts can be lost.">Fast</option>
+            <option value="standard" selected data-hint="Good for most pictures.">Standard</option>
+            <option value="best" data-hint="Hair, wires and other thin parts. The slowest.">Best</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="backgroundNew">New background</label>
+          <select id="backgroundNew" name="background">
+            <option value="transparent" selected data-hint="To place on any design.">Transparent</option>
+            <option value="white" data-hint="For online shops and documents.">White</option>
+            <option value="black">Black</option>
+            <option value="colour">Another colour</option>
+          </select>
+        </div>
+        <div id="colourField" class="field" hidden>
+          <label for="backgroundColour">Colour</label>
+          <input id="backgroundColour" name="colour" type="color" value="#2557d6">
+        </div>
+        <div class="field">
+          <label for="backgroundCrop">Size</label>
+          <select id="backgroundCrop" name="crop">
+            <option value="keep" selected data-hint="The same size as the original.">Whole picture</option>
+            <option value="subject" data-hint="Cuts off the empty space around it.">Trim to the subject</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="backgroundFormat">Format</label>
+          <select id="backgroundFormat" name="format">
+            <option value="png" selected data-hint="Exact quality. Works in every design program.">PNG</option>
+            <option value="webp" data-hint="For websites. Much smaller than PNG.">WebP</option>
+            <option value="jpeg" id="jpegOption">JPEG</option>
+          </select>
+        </div>
+
+        <button type="submit" class="button start" disabled>Remove background</button>
       </form>
     </section>
 
@@ -143,11 +306,26 @@
         </div>
         <button id="openFolder" type="button" class="button secondary">Open folder</button>
       </div>
-      <p id="finishedEmpty" class="empty" hidden>Compressed videos will appear here. <a href="#/compress">Add a video</a></p>
+      <p id="finishedEmpty" class="empty" hidden>Finished videos and images will appear here.</p>
       <ul id="finishedList" class="rows"></ul>
       <p id="finishedTotal" class="muted"></p>
     </section>
   </main>
+
+  <dialog id="compare" class="compare" aria-labelledby="compareName">
+    <div class="compare-header">
+      <h2 id="compareName"></h2>
+      <button id="compareClose" type="button" class="button small secondary">Close</button>
+    </div>
+    <div id="compareStage" class="compare-stage">
+      <img id="compareAfter" alt="The finished picture" draggable="false">
+      <img id="compareBefore" class="compare-original" alt="The original picture" draggable="false" hidden>
+      <span class="compare-line compare-original" hidden></span>
+      <span class="compare-label before compare-original" hidden>Before</span>
+      <span class="compare-label after compare-original" hidden>After</span>
+      <input id="compareSlider" class="compare-original" type="range" min="0" max="100" value="50" aria-label="How much of the original is visible" hidden>
+    </div>
+  </dialog>
 
   <template id="rowTemplate">
     <li class="row">

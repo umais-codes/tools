@@ -15,7 +15,9 @@
   color: var(--accent);
   background: var(--accent-soft);
   border-radius: 6px;
+  overflow: hidden;
 }
+.row-type img { width: 100%; height: 100%; object-fit: cover; }
 .row-text { flex: 1; display: grid; gap: 2px; min-width: 0; }
 .row-name { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .row-detail { font-size: 14px; font-variant-numeric: tabular-nums; color: var(--muted); }
@@ -38,8 +40,23 @@
 .row-progress::-webkit-progress-bar { background: var(--sunken); }
 .row-progress::-webkit-progress-value { background: var(--accent); }
 .row-progress::-moz-progress-bar { background: var(--accent); }
+/* Busy, but it is not known how far: a part of the line moves from side to side. */
+.row-progress:indeterminate {
+  background: linear-gradient(var(--accent) 0 0) 0 0 / 30% 100% no-repeat var(--sunken);
+  animation: busy 1.6s ease-in-out infinite alternate;
+}
+.row-progress:indeterminate::-webkit-progress-bar { background: transparent; }
+@keyframes busy { to { background-position: 100% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .row-progress:indeterminate { background-size: 100% 100%; opacity: 0.5; animation: none; }
+}
 
-/* In a narrow list, two buttons go below the text. A single one still fits beside it. */
+/* In a narrow list, two or three buttons go below the text. A single one still fits beside it. */
+@container (max-width: 680px) {
+  .row:has(.row-actions > :nth-child(3)) { flex-wrap: wrap; }
+  .row:has(.row-actions > :nth-child(3)) .row-text { flex-basis: 60%; }
+  .row:has(.row-actions > :nth-child(3)) .row-actions { flex: 0 1 auto; flex-wrap: wrap; margin-left: 62px; }
+}
 @container (max-width: 520px) {
   .row:has(.row-actions > :nth-child(2)) { flex-wrap: wrap; }
   .row:has(.row-actions > :nth-child(2)) .row-text { flex-basis: 60%; }

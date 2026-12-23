@@ -2,11 +2,15 @@
 import { createHttpServer } from './src/app/server/http-server.js';
 import { openWindow } from './src/app/server/open-window.js';
 import { staticRoutes } from './src/app/server/static.js';
+import { createBackgroundRemoval } from './src/features/background-removal/server/index.js';
 import { createCompression, findFfmpeg, findGpuEncoders } from './src/features/compression/server/index.js';
+import { createImageCompression } from './src/features/image-compression/server/index.js';
 import {
   OUTPUT_DIR, createOutput, outputRoutes, prepareOutputs,
 } from './src/features/output/server/index.js';
-import { MAX_BYTES, prepareUploads, receiveVideo } from './src/features/upload/server/index.js';
+import {
+  MAX_IMAGE_BYTES, MAX_VIDEO_BYTES, prepareUploads, receiveImage, receiveVideo,
+} from './src/features/upload/server/index.js';
 import { sendJson } from './src/shared/server/http.js';
 
 const PORT = Number(process.env.PORT) || 3000;
@@ -24,7 +28,7 @@ async function isAlreadyRunning() {
 }
 
 function useRunningApp() {
-  console.log(`Video Compressor is already running at ${address}`);
+  console.log(`Media Tools is already running at ${address}`);
   if (openRequested) openWindow(address);
   process.exit(0);
 }
@@ -32,24 +36,28 @@ function useRunningApp() {
 // Checked before anything else, because finding the encoders takes a few seconds.
 if (await isAlreadyRunning()) useRunningApp();
 
+// Without FFmpeg only the image tools work.
 const ffmpeg = findFfmpeg();
-if (!ffmpeg) {
-  console.error('FFmpeg was not found. Set FFMPEG_PATH to the full path of ffmpeg.exe and try again.');
-  process.exit(1);
-}
-const gpuEncoders = findGpuEncoders(ffmpeg);
+const gpuEncoders = ffmpeg ? findGpuEncoders(ffmpeg) : {};
 
 prepareUploads();
 prepareOutputs();
 
-const compression = createCompression({ encoders: { ffmpeg, gpuEncoders }, receiveVideo, createOutput });
+const compression = createCompression({ encoders: { ffmpeg, gpuEncoders }, receive: receiveVideo, createOutput });
+const imageCompression = createImageCompression({ ffmpeg, receive: receiveImage, createOutput });
+const backgroundRemoval = createBackgroundRemoval({ ffmpeg, receive: receiveImage, createOutput });
+const tools = [compression, imageCompression, backgroundRemoval];
+
 const infoRoute = {
   method: 'GET',
   path: /^\/api\/info$/,
   handler: (req, res) => sendJson(res, 200, {
-    gpuEncoders,
-    maxBytes: MAX_BYTES,
     outputDir: OUTPUT_DIR,
+    gpuEncoders,
+    // Checked at every request, so the image tools appear as soon as setup.bat has finished.
+    video: { ready: compression.isReady(), maxBytes: MAX_VIDEO_BYTES },
+    images: { ready: imageCompression.isReady(), maxBytes: MAX_IMAGE_BYTES },
+    background: { ready: backgroundRemoval.isReady(), maxBytes: MAX_IMAGE_BYTES },
   }),
 };
 
@@ -58,7 +66,7 @@ const server = createHttpServer({
   routes: [
     ...staticRoutes,
     infoRoute,
-    ...compression.routes,
+    ...tools.flatMap((tool) => tool.routes),
     ...outputRoutes,
   ],
 });
@@ -74,12 +82,14 @@ server.on('error', async (error) => {
 });
 
 server.listen(PORT, '127.0.0.1', () => {
-  console.log(`Video Compressor is running at ${address}`);
-  console.log(`FFmpeg: ${ffmpeg}`);
+  console.log(`Media Tools is running at ${address}`);
+  console.log(`FFmpeg: ${ffmpeg ?? 'not found. Set FFMPEG_PATH to the full path of ffmpeg.exe to compress videos'}`);
   console.log(`Graphics card encoder: ${Object.values(gpuEncoders).join(', ') || 'not available'}`);
   console.log('Press Ctrl+C to stop.');
   if (openRequested) openWindow(address);
 });
 
-process.on('exit', () => compression.stopAll());
+process.on('exit', () => {
+  for (const tool of tools) tool.stopAll();
+});
 for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, () => process.exit(0));

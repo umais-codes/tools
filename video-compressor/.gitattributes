@@ -1,0 +1,2 @@
+# cmd.exe needs Windows line endings, also in a ZIP downloaded from GitHub.
+*.bat text eol=crlf

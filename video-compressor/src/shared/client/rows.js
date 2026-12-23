@@ -19,16 +19,26 @@ function createButton(element, { label, href, primary, about }, index) {
   return button;
 }
 
+// The kind of file, or a small version of the picture.
+function showType(element, { name, image }) {
+  if (!image) return setText(element, name.split('.').pop().slice(0, 4).toUpperCase());
+  if (element.firstElementChild?.getAttribute('src') === image) return undefined;
+  const picture = new Image();
+  Object.assign(picture, { alt: '', loading: 'lazy', decoding: 'async', draggable: false, src: image });
+  return element.replaceChildren(picture);
+}
+
 function update(element, row) {
   const part = (name) => element.querySelector(`.row-${name}`);
   element.dataset.tone = row.tone ?? '';
-  setText(part('type'), row.name.split('.').pop().slice(0, 4).toUpperCase());
+  showType(part('type'), row);
   setText(part('name'), row.name);
   part('name').title = row.name;
   setText(part('detail'), row.detail);
   setText(part('note'), row.note);
   part('progress').hidden = row.percent === undefined;
-  part('progress').value = row.percent ?? 0;
+  if (row.percent === null) part('progress').removeAttribute('value');
+  else part('progress').value = row.percent ?? 0;
 
   // Buttons are replaced only when they change, so the one in use keeps its focus.
   const actions = row.actions.map((action) => ({ ...action, about: row.name }));
@@ -39,7 +49,8 @@ function update(element, row) {
   part('actions').replaceChildren(...actions.map((action, i) => createButton(element, action, i)));
 }
 
-// Shows one line per video. A row is { key, name, detail, note, tone, percent, actions }.
+// Shows one line per file. A row is { key, name, image, detail, note, tone, percent, actions }.
+// image is the address of a picture. percent null means busy without knowing how far.
 // An action is { label, primary, onClick } or, for a download, { label, primary, href }.
 export function renderRows(list, rows) {
   const keys = new Set(rows.map((row) => row.key));
